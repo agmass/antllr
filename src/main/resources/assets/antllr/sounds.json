@@ -1,0 +1,12 @@
+{
+  "gateway_travel": {
+    "sounds": [
+      "antllr:gateway_travel"
+    ]
+  },
+  "gateway_ambience": {
+    "sounds": [
+      "antllr:gateway_ambience"
+    ]
+  }
+}

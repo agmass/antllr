@@ -1,0 +1,14 @@
+{
+  "vertex": "veil:blit_screen",
+  "fragment": "antllr:static",
+  "textures": {
+    "DiffuseSampler0": {
+      "type": "framebuffer",
+      "name": "minecraft:main"
+    }
+  },
+  "uniforms": [
+    { "name": "Opacity", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "TIME", "type": "float", "count": 1, "values": [ 0.0 ] }
+  ]
+}

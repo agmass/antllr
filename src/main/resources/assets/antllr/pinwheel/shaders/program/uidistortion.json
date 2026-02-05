@@ -1,0 +1,14 @@
+{
+  "vertex": "veil:blit_screen",
+  "fragment": "antllr:uidistortion",
+  "textures": {
+    "DiffuseSampler0": {
+      "type": "framebuffer",
+      "name": "minecraft:main"
+    }
+  },
+  "uniforms": [
+    { "name": "TIME", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "healthRemaining", "type": "float", "count": 1, "values": [ 0.0 ] }
+  ]
+}

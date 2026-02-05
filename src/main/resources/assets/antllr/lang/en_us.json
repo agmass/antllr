@@ -1,0 +1,15 @@
+{
+  "text.autoconfig.antllr.option.toggleAntllr": "Toggle Antllr",
+  "text.autoconfig.antllr.option.toggleAntllr.@Tooltip": "WARNING !!! This will enable antllr's glitchy-esque mode meant for agmas's lore.",
+  "text.autoconfig.antllr.option.macMode": "Mac Mode/Shaderless Mode",
+  "text.autoconfig.antllr.option.macMode.@Tooltip": "Disables Veil shaders. Should work for systems without veil shader support, or M-Series macbooks.",
+  "text.autoconfig.antllr.option.windowMovement": "Window Movement",
+  "text.autoconfig.antllr.option.windowMovement.@Tooltip": "Whether the window is allowed to move.",
+  "text.autoconfig.antllr.option.distortionMultiplier": "Distortion Multiplier",
+  "text.autoconfig.antllr.option.distortionMultiplier.@Tooltip": "Only affects client-side shader/ui effects.",
+  "text.autoconfig.antllr.option.distortionMultiplierAffectsPostProcessing": "Multiplier Affects Post-Processing",
+  "text.autoconfig.antllr.option.distortionMultiplierAffectsPostProcessing.@Tooltip": "If the Multiplier affects the low-health posterization. Not reccomended.",
+
+  "item.antllr.gateway": "Gateway",
+  "item.antllr.glitch_grenade": "Glitch Grenade"
+}

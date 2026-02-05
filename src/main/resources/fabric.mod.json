@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "antllr",
+  "version": "${version}",
+  "name": "antllr",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "accessWidener" : "antllr.classtweaker",
+  "license": "LGPL-3.0",
+  "icon": "assets/antllr/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "org.agmas.antllr.client.AntllrDataGenerator"
+    ],
+    "client": [
+      "org.agmas.antllr.client.AntllrClient"
+    ],
+    "main": [
+      "org.agmas.antllr.Antllr"
+    ],
+    "cardinal-components": [
+      "org.agmas.antllr.components.AntllrComponents"
+    ],
+    "modmenu": [
+      "org.agmas.antllr.client.config.AntllrModMenuIntergration"
+    ]
+  },
+
+  "custom": {
+    "cardinal-components": [
+      "antllr:antllr",
+      "antllr:glitch",
+      "antllr:gateway"
+    ]
+  },
+  "mixins": [
+    "antllr.mixins.json",
+    {
+      "config": "antllr.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

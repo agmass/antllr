@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.agmas.antllr.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CannotUseItemsMixin",
+    "DisableEnchantsEMPMixin",
+    "DisableLoopedEnchantsEMPMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

@@ -1,0 +1,7 @@
+  {
+  "vertex": "antllr:rendertype_item_entity_translucent_cull",
+  "fragment": "antllr:glitch_grenade",
+  "uniforms": [
+    { "name": "STime", "type": "float", "count": 1, "values": [ 0.0 ] }
+  ]
+}

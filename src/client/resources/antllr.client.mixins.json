@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.agmas.antllr.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "accessor.MinecraftClientAccessor",
+    "glitches.GlitchHeartsMixin",
+    "glitches.GlitchModelMixin",
+    "glitches.UIGlitchesMixin",
+    "glitches.UseGlitchedWindowsMixin",
+    "glitches.WindowTitleMixin",
+    "item.GlitchGrenadeShaderMixinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "mixins": [
+    "glitches.ClientDisableEnchantsEMPMixin"
+  ]
+}
