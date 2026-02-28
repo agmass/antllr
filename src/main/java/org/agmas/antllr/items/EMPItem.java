@@ -24,8 +24,9 @@ public class EMPItem extends Item {
         ItemStack itemStack = user.getStackInHand(hand);
         world.playSound((PlayerEntity)null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_EGG_THROW, SoundCategory.PLAYERS, 0.5F, 0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
-            EMPEntity glitchGrenadeEntity = new EMPEntity(user,world);
-            glitchGrenadeEntity.setItem(itemStack);
+            EMPEntity glitchGrenadeEntity = new EMPEntity(world);
+            glitchGrenadeEntity.setPos(user.getEyePos().x,user.getEyePos().y,user.getEyePos().z);
+            glitchGrenadeEntity.setVelocity(user, user.getPitch(), user.getYaw(), 0.0F, 1.5F, 1.0F);
             world.spawnEntity(glitchGrenadeEntity);
         }
 
@@ -33,5 +34,6 @@ public class EMPItem extends Item {
         itemStack.decrementUnlessCreative(1, user);
         return TypedActionResult.success(itemStack, world.isClient());
     }
+
 
 }

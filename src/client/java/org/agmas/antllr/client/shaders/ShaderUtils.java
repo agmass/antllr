@@ -17,6 +17,7 @@ public class ShaderUtils {
     public static final Identifier WAVY_SHADER = Identifier.of(Antllr.MOD_ID, "wavy");
     public static final Identifier GLITCH_GRENADE_SHADER = Identifier.of(Antllr.MOD_ID, "glitch_grenade");
     public static final Identifier GLITCH_GRENADE_NOSCAN_SHADER = Identifier.of(Antllr.MOD_ID, "glitch_grenade_noscan");
+    public static final Identifier EMP_OUTLINE_SHADER = Identifier.of(Antllr.MOD_ID, "emp_outline");
     public static final Identifier GATEWAY_SHADER = Identifier.of(Antllr.MOD_ID, "gateway");
     public static float time = 0;
     public static float ticks = 0;
@@ -31,6 +32,16 @@ public class ShaderUtils {
         tickGlitchGrenadeShader();
         tickStaticShader();
 
+    }
+    public static void tickEmpOutlineShader() {
+
+        ShaderProgram shader = VeilRenderSystem.setShader(EMP_OUTLINE_SHADER);
+        if (shader == null) return;
+
+        ShaderUniform timeUniform = shader.getUniform("TIME");
+        if (timeUniform != null) {
+            timeUniform.setFloat(time * AntllrVars.distortionMultiplier());
+        }
     }
     public static void tickGatewayShader() {
 

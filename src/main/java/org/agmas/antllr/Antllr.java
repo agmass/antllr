@@ -24,6 +24,8 @@ import org.agmas.holo.Holo;
 import org.agmas.holo.state.HoloNbtManager;
 import org.agmas.holo.util.FakestPlayer;
 
+import java.awt.*;
+
 public class Antllr implements ModInitializer {
 
     public static String MOD_ID = "antllr";
@@ -32,6 +34,7 @@ public class Antllr implements ModInitializer {
     public static final RegistryKey<DamageType> WINDOW_GLITCH_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "window_glitch"));
     public static final RegistryKey<DamageType> EMP_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "emp"));
 
+    public static Color skinColor = new Color(83,34,216);
     public static final Identifier GATEWAY_AMBIENCE_ID = Identifier.of(MOD_ID, "gateway_ambience");
     public static SoundEvent GATEWAY_AMBIENCE_SOUND = SoundEvent.of(GATEWAY_AMBIENCE_ID);
     public static final Identifier GATEWAY_TRAVEL_ID = Identifier.of(MOD_ID, "gateway_travel");

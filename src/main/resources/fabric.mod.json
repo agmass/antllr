@@ -32,7 +32,8 @@
     "cardinal-components": [
       "antllr:antllr",
       "antllr:glitch",
-      "antllr:gateway"
+      "antllr:gateway",
+      "antllr:zones"
     ]
   },
   "mixins": [

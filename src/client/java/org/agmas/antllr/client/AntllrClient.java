@@ -1,11 +1,19 @@
 package org.agmas.antllr.client;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.client.render.dynamicbuffer.DynamicBufferType;
 import foundry.veil.api.client.render.post.uniform.FloatUniform;
 import foundry.veil.api.client.render.rendertype.VeilRenderType;
 import foundry.veil.api.client.render.shader.program.ShaderProgram;
 import foundry.veil.api.client.render.shader.uniform.ShaderUniform;
+import foundry.veil.api.event.VeilRenderLevelStageEvent;
+import foundry.veil.api.quasar.emitters.shape.Cylinder;
+import foundry.veil.api.quasar.emitters.shape.Sphere;
+import foundry.veil.impl.client.render.dynamicbuffer.DynamicBufferManager;
+import foundry.veil.platform.VeilEventPlatform;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
@@ -26,6 +34,7 @@ import net.fabricmc.loader.impl.util.log.LogCategory;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.render.*;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -36,6 +45,8 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 import org.agmas.antllr.Antllr;
 import org.agmas.antllr.AntllrEntities;
 import org.agmas.antllr.AntllrItems;
@@ -44,12 +55,14 @@ import org.agmas.antllr.client.config.AntllrVars;
 import org.agmas.antllr.client.renderer.*;
 import org.agmas.antllr.client.shaders.ShaderUtils;
 import org.agmas.antllr.components.AntllrPlayerComponent;
+import org.agmas.antllr.components.EMPZoneWorldComponent;
 import org.agmas.antllr.components.GlitchComponent;
 import org.agmas.antllr.packet.SwitchAntllrStateC2SPacket;
 import org.agmas.holidaylib.client.HolidaylibClient;
 import org.agmas.holidaylib.client.events.ModifyPlayerRenderLayer;
 import org.agmas.holidaylib.client.events.ModifyPlayerSkinTint;
 import org.agmas.holo.state.HoloNbtManager;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.awt.*;
@@ -61,14 +74,15 @@ public class AntllrClient implements ClientModInitializer {
     public static WindowEvents windowEvents;
     public static final EntityModelLayer GATEWAY_LAYER = new EntityModelLayer(Identifier.of(Antllr.MOD_ID, "gateway"), "main");
     boolean lastSentAntllrState = false;
-    public static Color skinColor = new Color(83,34,216);
     public static ArrayList<UUID> forcedAntllrSkin = new ArrayList<>();
+    int age = 0;
+    public Sphere sphereRenderer = new Sphere();
     @Override
     public void onInitializeClient() {
 
         ModifyPlayerSkinTint.EVENT.register((player)->{
             if (AntllrPlayerComponent.KEY.get(player).enabled || AntllrClient.forcedAntllrSkin.contains(player.getUuid())) {
-                return skinColor.brighter();
+                return Antllr.skinColor.brighter();
             }
             return null;
         });
@@ -93,6 +107,51 @@ public class AntllrClient implements ClientModInitializer {
             ShaderUtils.tickWavyShader();
         }));
 
+        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(((stage, worldRenderer, immediate, matrixStack, matrix4fc, matrix4fc1, i, renderTickCounter, camera, frustum) -> {
+            if (!EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps.isEmpty()) {
+                VeilRenderSystem.renderer().enableBuffers(Identifier.of(Antllr.MOD_ID, "emp_buffer"), DynamicBufferType.LIGHT_COLOR, DynamicBufferType.LIGHT_UV, DynamicBufferType.ALBEDO, DynamicBufferType.NORMAL);
+            }
+            if (stage.equals(VeilRenderLevelStageEvent.Stage.AFTER_WEATHER)) {
+                for (EMPZoneWorldComponent.EMPData emp : EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps) {
+
+                    if (emp.lightHandle == null) {
+                        emp.createLight();
+                    }
+                    emp.lightHandle.getLightData().setBrightness(Math.abs(((float) Math.sin(age/200f))*4.0f)+2.0f);
+
+                    matrixStack.toPoseStack().push();
+                    /*
+                    double x =Math.max(Math.min(camera.getPos().x, 7000),-7000);
+                    double y =Math.max(Math.min(camera.getPos().y, 7000),-7000);
+                    double z =Math.max(Math.min(camera.getPos().z, 7000),-7000);
+
+                    matrixStack.toPoseStack().multiply(camera.getRotation().invert(), (float)x,(float)y,(float)z);
+
+                     */
+                    matrixStack.toPoseStack().translate(-camera.getPos().x,-camera.getPos().y,-camera.getPos().z);
+                    matrixStack.toPoseStack().translate(emp.pos.x,emp.pos.y,emp.pos.z);
+                    matrixStack.toPoseStack().scale(40,40,40);
+                    matrixStack.toPoseStack().translate(-0.5f,-0.5f,-0.5f);
+
+                    Tessellator tessellator = Tessellator.getInstance();
+                    BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
+                    buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+                    RenderSystem.setShaderColor(1,1,1,0.85f);
+                    VeilRenderSystem.setShader(Identifier.of(Antllr.MOD_ID,"emp_outline"));
+                    RenderSystem.enableBlend();
+                    sphereRenderer.renderShape(matrixStack.toPoseStack(),buffer,new Vector3f(1,0,0),new Vector3f(0,0,0));
+                    RenderSystem.depthMask(true);
+                    RenderSystem.colorMask(true,true,true,true);
+                    RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA);
+                    RenderSystem.setShaderColor(1,1,1,1);
+                    BufferRenderer.drawWithGlobalProgram(buffer.end());
+
+
+                    matrixStack.toPoseStack().pop();
+                }
+            }
+        }));
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandManager.literal("forceAntllrSkin").then(ClientCommandManager.argument("player", StringArgumentType.string()).executes(commandContext -> {
                     String name = StringArgumentType.getString(commandContext, "player");
@@ -112,6 +171,7 @@ public class AntllrClient implements ClientModInitializer {
                 })));
             });
         ClientTickEvents.START_CLIENT_TICK.register((client)->{
+            age++;
             if (windowEvents != null && client.player != null) {
                 AntllrClient.windowEvents.tick();
             }

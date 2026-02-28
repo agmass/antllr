@@ -1,0 +1,11 @@
+{
+  "vertex": "antllr:emp_outline",
+  "fragment": "antllr:emp_outline",
+  "uniforms": [
+    { "name": "TIME", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "ColorModulator", "type": "float", "count": 4, "values": [ 1.0, 1.0, 1.0, 1.0 ] }
+  ],
+  "textures": {
+    "outlineTexture": "antllr:textures/misc/emp_outside.png"
+  }
+}
