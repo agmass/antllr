@@ -31,6 +31,7 @@ public class ShaderUtils {
         tickUIShader();
         tickGlitchGrenadeShader();
         tickStaticShader();
+        tickEmpOutlineShader();
 
     }
     public static void tickEmpOutlineShader() {

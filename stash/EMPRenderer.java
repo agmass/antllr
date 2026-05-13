@@ -1,21 +1,14 @@
 package org.agmas.antllr.client.renderer;
 
-import foundry.veil.api.client.render.VeilRenderSystem;
-import foundry.veil.api.client.render.rendertype.VeilRenderType;
-import net.minecraft.client.model.*;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import org.agmas.antllr.Antllr;
-import org.agmas.antllr.client.AntllrClient;
 import org.agmas.antllr.entities.EMPEntity;
-import org.agmas.antllr.entities.GatewayEntity;
 import org.agmas.holidaylib.client.HolidaylibClient;
 
 import java.awt.*;

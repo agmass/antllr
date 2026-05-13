@@ -76,7 +76,6 @@ public class AntllrClient implements ClientModInitializer {
     boolean lastSentAntllrState = false;
     public static ArrayList<UUID> forcedAntllrSkin = new ArrayList<>();
     int age = 0;
-    public Sphere sphereRenderer = new Sphere();
     @Override
     public void onInitializeClient() {
 
@@ -100,12 +99,13 @@ public class AntllrClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(AntllrEntities.GLITCH_GRENADE, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(AntllrEntities.GATEWAY, GatewayRenderer::new);
-        EntityRendererRegistry.register(AntllrEntities.EMP, EMPRenderer::new);
+        //EntityRendererRegistry.register(AntllrEntities.EMP, EMPRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(GATEWAY_LAYER, GatewayModel::getTexturedModelData);
 
         HudRenderCallback.EVENT.register(((drawContext, renderTickCounter) -> {
             ShaderUtils.tickWavyShader();
         }));
+
 
         VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(((stage, worldRenderer, immediate, matrixStack, matrix4fc, matrix4fc1, i, renderTickCounter, camera, frustum) -> {
             if (!EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps.isEmpty()) {
@@ -113,41 +113,7 @@ public class AntllrClient implements ClientModInitializer {
             }
             if (stage.equals(VeilRenderLevelStageEvent.Stage.AFTER_WEATHER)) {
                 for (EMPZoneWorldComponent.EMPData emp : EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps) {
-
-                    if (emp.lightHandle == null) {
-                        emp.createLight();
-                    }
-                    emp.lightHandle.getLightData().setBrightness(Math.abs(((float) Math.sin(age/200f))*4.0f)+2.0f);
-
-                    matrixStack.toPoseStack().push();
-                    /*
-                    double x =Math.max(Math.min(camera.getPos().x, 7000),-7000);
-                    double y =Math.max(Math.min(camera.getPos().y, 7000),-7000);
-                    double z =Math.max(Math.min(camera.getPos().z, 7000),-7000);
-
-                    matrixStack.toPoseStack().multiply(camera.getRotation().invert(), (float)x,(float)y,(float)z);
-
-                     */
-                    matrixStack.toPoseStack().translate(-camera.getPos().x,-camera.getPos().y,-camera.getPos().z);
-                    matrixStack.toPoseStack().translate(emp.pos.x,emp.pos.y,emp.pos.z);
-                    matrixStack.toPoseStack().scale(40,40,40);
-                    matrixStack.toPoseStack().translate(-0.5f,-0.5f,-0.5f);
-
-                    Tessellator tessellator = Tessellator.getInstance();
-                    BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL);
-                    buffer = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-                    RenderSystem.setShaderColor(1,1,1,0.85f);
-                    VeilRenderSystem.setShader(Identifier.of(Antllr.MOD_ID,"emp_outline"));
-                    RenderSystem.enableBlend();
-                    sphereRenderer.renderShape(matrixStack.toPoseStack(),buffer,new Vector3f(1,0,0),new Vector3f(0,0,0));
-                    RenderSystem.depthMask(true);
-                    RenderSystem.colorMask(true,true,true,true);
-                    RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA);
-                    RenderSystem.setShaderColor(1,1,1,1);
-                    BufferRenderer.drawWithGlobalProgram(buffer.end());
-
-
-                    matrixStack.toPoseStack().pop();
+                    RenderHelper.renderEMP(matrixStack,camera,emp, renderTickCounter.getTickDelta(false));
                 }
             }
         }));
@@ -192,8 +158,8 @@ public class AntllrClient implements ClientModInitializer {
                     if (glitchComponent.glitchType == GlitchComponent.GlitchType.GATEWAY_TRANSPORT.ordinal()) {
                         windowEvents.startGlitchGrenadeEvent();
                     }
-                    if (glitchComponent.glitchType == GlitchComponent.GlitchType.TEST_GLITCH.ordinal()) {
-                    }
+                    //if (glitchComponent.glitchType == GlitchComponent.GlitchType.TEST_GLITCH.ordinal()) {
+                   // }
                     if (glitchComponent.glitchType == -1) {
                         if (windowEvents.windowGlitchesEnabled) {
                             windowEvents.reset();
@@ -216,8 +182,11 @@ public class AntllrClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register((minecraftClient -> {
             windowEvents = new WindowEvents();
         }));
-        WorldRenderEvents.BEFORE_ENTITIES.register((t)->{
+        WorldRenderEvents.AFTER_ENTITIES.register((t)->{
 
+            for (EMPZoneWorldComponent.EMPData emp : EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps) {
+                    RenderHelper.renderEMPMinecraft(t.matrixStack(), t.camera(), emp, t.consumers(), t.tickCounter().getTickDelta(false));
+            }
             ShaderUtils.time += MinecraftClient.getInstance().getRenderTickCounter().getLastFrameDuration()/20.0;
             if (ShaderUtils.time > 10000000) ShaderUtils.time = 0; // reset it at some point!
             ShaderUtils.ticks += MinecraftClient.getInstance().getRenderTickCounter().getLastFrameDuration();

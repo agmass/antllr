@@ -1,7 +1,6 @@
 package org.agmas.antllr.items;
 
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
@@ -9,11 +8,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 import org.agmas.antllr.entities.EMPEntity;
-import org.agmas.antllr.entities.GlitchGrenadeEntity;
 
 public class EMPItem extends Item {
     public EMPItem(Settings settings) {

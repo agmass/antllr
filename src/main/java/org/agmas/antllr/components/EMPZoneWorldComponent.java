@@ -42,7 +42,7 @@ public class EMPZoneWorldComponent implements AutoSyncedComponent, ServerTicking
         for (EMPData emp : emps) {
             for (PlayerEntity player : world.getPlayers()) {
                 if (player.getPos().isWithinRangeOf(emp.pos, 40, 40)) {
-                    GlitchComponent.KEY.get(player).empTicks = 0;
+                    GlitchComponent.KEY.get(player).empTicks = 20;
                 }
             }
         }
@@ -69,20 +69,6 @@ public class EMPZoneWorldComponent implements AutoSyncedComponent, ServerTicking
     public static class EMPData {
         int age = 0;
         public Vec3d pos = new Vec3d(0,0,0);
-        public LightRenderHandle<PointLightData> lightHandle;
-
-        public void createLight() {
-            PointLightData pointLightData = new PointLightData();
-            pointLightData.setBrightness(1.0f);
-            pointLightData.setRadius(120f);
-            pointLightData.setColor(Antllr.skinColor.getRed()/255.0f,Antllr.skinColor.getGreen()/255.0f,Antllr.skinColor.getBlue()/255.0f);
-            pointLightData.setPosition(new Vector3d(pos.x,pos.y,pos.z));
-            lightHandle = VeilRenderSystem.renderer().getLightRenderer().addLight(pointLightData);
-        }
-        public void destroy() {
-            lightHandle.free();
-        }
-
         public void writeToNbt(@NotNull NbtCompound tag) {
             tag.putDouble("x", pos.x);
             tag.putDouble("y", pos.y);

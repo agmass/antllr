@@ -5,9 +5,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
-import org.agmas.antllr.entities.EMPEntity;
+//import org.agmas.antllr.entities.EMPEntity;
 import org.agmas.antllr.entities.GatewayEntity;
 import org.agmas.antllr.entities.GlitchGrenadeEntity;
 
@@ -17,10 +16,10 @@ public class AntllrEntities {
             "glitch_grenade",
             EntityType.Builder.<GlitchGrenadeEntity>create(GlitchGrenadeEntity::new, SpawnGroup.MISC).dimensions(0.25F, 0.25F).maxTrackingRange(4).trackingTickInterval(10)
     );
-    public static final EntityType<EMPEntity> EMP = register(
-            "emp",
-            EntityType.Builder.<EMPEntity>create(EMPEntity::new, SpawnGroup.MISC).dimensions(0.25F, 0.25F).maxTrackingRange(4).trackingTickInterval(10)
-    );
+    //public static final EntityType<EMPEntity> EMP = register(
+    //        "emp",
+    //        EntityType.Builder.<EMPEntity>create(EMPEntity::new, SpawnGroup.MISC).dimensions(0.25F, 0.25F).maxTrackingRange(4).trackingTickInterval(10)
+    //);
     public static final EntityType<GatewayEntity> GATEWAY = register(
             "gateway",
             EntityType.Builder.<GatewayEntity>create(GatewayEntity::new, SpawnGroup.MISC).dimensions(2F, 4F).maxTrackingRange(4).trackingTickInterval(10)

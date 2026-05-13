@@ -1,4 +1,7 @@
 #version 410
+#include veil:space_helper
+#include veil:space_helper
+
 in vec3 Position;
 in vec4 Color;
 in vec2 UV0;
@@ -20,7 +23,7 @@ out vec4 vertexColor;
 out vec2 texCoord0;
 out vec2 texCoord1;
 out vec2 texCoord2;
-
+out vec4 worldSpaceCoords;
 
 float random (in vec2 st) {
     return fract(sin(dot(st.xy,
@@ -29,10 +32,13 @@ float random (in vec2 st) {
 }
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    worldSpaceCoords = VeilCamera.IViewMat * ModelViewMat * vec4(Position, 1.0) + vec4(VeilCamera.CameraPosition + VeilCamera.CameraBobOffset,0);
 
     vertexDistance = 0;
     vertexColor = Color;
-    texCoord0 = UV0;
+    texCoord0 = vec2(UV0.x, UV0.y);
     texCoord1 = UV1;
     texCoord2 = UV2;
 }
+
+

@@ -6,6 +6,6 @@
     { "name": "ColorModulator", "type": "float", "count": 4, "values": [ 1.0, 1.0, 1.0, 1.0 ] }
   ],
   "textures": {
-    "outlineTexture": "antllr:textures/misc/emp_outside.png"
+    "outlineTexture": "minecraft:textures/misc/forcefield.png"
   }
 }

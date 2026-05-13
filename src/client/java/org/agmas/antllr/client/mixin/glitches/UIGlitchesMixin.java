@@ -1,5 +1,7 @@
 package org.agmas.antllr.client.mixin.glitches;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.render.RenderTickCounter;
@@ -12,10 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(InGameHud.class)
 public abstract class UIGlitchesMixin {
 
-    @Inject(method = "renderCrosshair", at = @At("HEAD"))
-    public void antllr$uiGlitches(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-
-        if (!AntllrVars.enabled() ) return;
+    @WrapMethod(method = "render")
+    public void antllr$uiGlitches(DrawContext context, RenderTickCounter tickCounter, Operation<Void> original) {
+        if (!AntllrVars.enabled()) {
+            original.call(context,tickCounter);
+            return;
+        }
 
         context.getMatrices().push();
 
@@ -27,13 +31,8 @@ public abstract class UIGlitchesMixin {
             float positionDistortionAmount = (float) (Math.random()-0.5) * 3f;
             context.getMatrices().translate(1+positionDistortionAmount, 1+positionDistortionAmount,0);
         }
-    }
 
-    @Inject(method = "renderStatusEffectOverlay", at = @At("HEAD"))
-    public void antllr$stopUiGlitches(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-        if (!AntllrVars.enabled()) return;
-
+        original.call(context,tickCounter);
         context.getMatrices().pop();
-
     }
 }
