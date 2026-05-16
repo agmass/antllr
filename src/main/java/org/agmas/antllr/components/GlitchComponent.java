@@ -64,7 +64,7 @@ public class GlitchComponent implements AutoSyncedComponent, ServerTickingCompon
     public void readFromNbt(@NotNull NbtCompound tag, RegistryWrapper.WrapperLookup registryLookup) {
         this.glitchTicks = tag.contains("glitchTicks") ? tag.getInt("glitchTicks") : 0;
         this.glitchType = tag.contains("glitchType") ? tag.getInt("glitchType") : 0;
-        this.empTicks = /*tag.contains("empTicks") ? tag.getInt("empTicks") :*/ 0;
+        this.empTicks = tag.contains("empTicks") ? tag.getInt("empTicks") : 0;
     }
 
     @Override

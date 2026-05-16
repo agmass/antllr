@@ -61,8 +61,8 @@ import org.agmas.antllr.packet.SwitchAntllrStateC2SPacket;
 import org.agmas.holidaylib.client.HolidaylibClient;
 import org.agmas.holidaylib.client.events.ModifyPlayerRenderLayer;
 import org.agmas.holidaylib.client.events.ModifyPlayerSkinTint;
-import org.agmas.holo.state.HoloNbtManager;
 import org.joml.Quaternionf;
+import org.joml.Random;
 import org.joml.Vector3f;
 
 import java.awt.*;
@@ -75,6 +75,9 @@ public class AntllrClient implements ClientModInitializer {
     public static final EntityModelLayer GATEWAY_LAYER = new EntityModelLayer(Identifier.of(Antllr.MOD_ID, "gateway"), "main");
     boolean lastSentAntllrState = false;
     public static ArrayList<UUID> forcedAntllrSkin = new ArrayList<>();
+
+    public static Quaternionf cameraShake = new Quaternionf(0,0,0,0);
+    public static Quaternionf previousCameraShake = new Quaternionf(0,0,0,0);
     int age = 0;
     @Override
     public void onInitializeClient() {
@@ -99,7 +102,7 @@ public class AntllrClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(AntllrEntities.GLITCH_GRENADE, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(AntllrEntities.GATEWAY, GatewayRenderer::new);
-        //EntityRendererRegistry.register(AntllrEntities.EMP, EMPRenderer::new);
+        EntityRendererRegistry.register(AntllrEntities.EMP, EMPRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(GATEWAY_LAYER, GatewayModel::getTexturedModelData);
 
         HudRenderCallback.EVENT.register(((drawContext, renderTickCounter) -> {
@@ -117,6 +120,16 @@ public class AntllrClient implements ClientModInitializer {
                 }
             }
         }));
+        ClientTickEvents.START_WORLD_TICK.register((w)->{
+            if (GlitchComponent.KEY.get(MinecraftClient.getInstance().player).empTicks > 0) {
+                previousCameraShake = new Quaternionf(cameraShake.x,cameraShake.y,cameraShake.z,cameraShake.w);
+                cameraShake.set((new Random().nextFloat() - 0.5f), (new Random().nextFloat() - 0.5f), (new Random().nextFloat() - 0.5f), (new Random().nextFloat() - 0.5f));
+                cameraShake.scale(0.0002f);
+            } else {
+                cameraShake.scale(0.0f);
+                previousCameraShake.scale(0.0f);
+            }
+        });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandManager.literal("forceAntllrSkin").then(ClientCommandManager.argument("player", StringArgumentType.string()).executes(commandContext -> {

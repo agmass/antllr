@@ -1,19 +1,14 @@
 package org.agmas.antllr.entities;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.ExplosionBehavior;
 import org.agmas.antllr.Antllr;
 import org.agmas.antllr.AntllrEntities;
-import org.agmas.antllr.AntllrItems;
 import org.agmas.antllr.components.EMPZoneWorldComponent;
 
 public class EMPEntity extends ExplosiveProjectileEntity {

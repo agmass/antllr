@@ -21,7 +21,6 @@ import org.agmas.antllr.components.AntllrPlayerComponent;
 import org.agmas.antllr.components.GlitchComponent;
 import org.agmas.antllr.packet.SwitchAntllrStateC2SPacket;
 import org.agmas.holo.Holo;
-import org.agmas.holo.state.HoloNbtManager;
 import org.agmas.holo.util.FakestPlayer;
 
 import java.awt.*;
@@ -63,18 +62,6 @@ public class Antllr implements ModInitializer {
                 GlitchComponent glitchComponent = GlitchComponent.KEY.get(p);
                 glitchComponent.empTicks = 20*20;
             }
-            /*if (livingEntity instanceof FakestPlayer fp) {
-                if (!fp.isHologram) {
-                    ServerPlayerEntity player = livingEntity.getServer().getPlayerManager().getPlayer(fp.ownerUUID);
-                    if (player == null) return;
-
-                    GlitchComponent glitchComponent = GlitchComponent.KEY.get(player);
-                    glitchComponent.start(GlitchComponent.GlitchType.HOLO_SUPER_GLITCH);
-
-                    player.playSoundToPlayer(HOLO_SUPER_GLITCH_SOUND, SoundCategory.MASTER, 1, 1);
-
-                }
-            }*/
         }));
     }
 }

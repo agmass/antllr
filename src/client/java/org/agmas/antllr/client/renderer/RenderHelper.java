@@ -8,17 +8,24 @@ import net.minecraft.client.render.*;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.world.World;
 import org.agmas.antllr.Antllr;
 import org.agmas.antllr.components.EMPZoneWorldComponent;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Random;
 import org.joml.Vector3f;
 
 import java.awt.*;
+import java.util.List;
 
 public class RenderHelper {
 
@@ -77,14 +84,56 @@ public class RenderHelper {
         stack.pop();
     }
 
+    static List<ItemStack> items = List.of(
+            Items.GOLDEN_APPLE.getDefaultStack(),
+            Items.NETHERITE_AXE.getDefaultStack(),
+            Items.DIAMOND_HELMET.getDefaultStack(),
+            Items.DIAMOND_CHESTPLATE.getDefaultStack(),
+            Items.DIAMOND_LEGGINGS.getDefaultStack(),
+            Items.DIAMOND_BOOTS.getDefaultStack(),
+            Items.BOW.getDefaultStack(),
+            Items.END_CRYSTAL.getDefaultStack(),
+            Items.ENDER_EYE.getDefaultStack(),
+            Items.ECHO_SHARD.getDefaultStack(),
+            Items.CHEST.getDefaultStack(),
+            Items.GOLD_BLOCK.getDefaultStack(),
+            Items.GRASS_BLOCK.getDefaultStack(),
+            Items.OAK_WOOD.getDefaultStack(),
+            Items.STONE.getDefaultStack(),
+            Items.MAGMA_BLOCK.getDefaultStack(),
+            Items.TORCH.getDefaultStack()
+    );
 
     public static void renderEMPMinecraft(MatrixStack matrixStack, Camera camera, EMPZoneWorldComponent.EMPData emp, VertexConsumerProvider consumerProvider, float tickDelta) {
 
         matrixStack.push();
         matrixStack.translate(-camera.getPos().x,-camera.getPos().y,-camera.getPos().z);
         matrixStack.translate(emp.pos.x,emp.pos.y,emp.pos.z);
-        matrixStack.scale(100,100,100);
-        MinecraftClient.getInstance().getItemRenderer().renderItem(Items.GOLDEN_APPLE.getDefaultStack(), ModelTransformationMode.GUI,LightmapTextureManager.MAX_LIGHT_COORDINATE,-1,matrixStack, consumerProvider,MinecraftClient.getInstance().world, -1);
+        float tickTime = MinecraftClient.getInstance().player.age+tickDelta;
+        for (int i = 0; i < 40; i++) {
+            float rtTickTime = tickTime + new Random(i).nextFloat()*400;
+            Random longRandom = new Random(i+(int)(rtTickTime/100));
+
+            float xDiff = (longRandom.nextFloat()-0.5f)*150f;
+            float yDiff = (longRandom.nextFloat()*-10)+((rtTickTime%100)*0.4f);
+            float zDiff = (longRandom.nextFloat()-0.5f)*150f;
+            matrixStack.push();
+            matrixStack.translate(MathHelper.lerp((rtTickTime%100)/100, xDiff, 0f),-20+yDiff,MathHelper.lerp((rtTickTime%100)/100, zDiff, 0f));
+            float scale = longRandom.nextFloat()*3f;
+            matrixStack.scale(scale,scale,scale);
+
+            Random rotationLast = new Random(i+(int)((rtTickTime/5)-1));
+            Random rotationCurrent = new Random(i+(int)((rtTickTime/5)));
+
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
+            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
+
+
+            MinecraftClient.getInstance().getItemRenderer().renderItem(items.get(longRandom.nextInt(items.size()-1)), ModelTransformationMode.NONE,LightmapTextureManager.MAX_LIGHT_COORDINATE,-1,matrixStack, consumerProvider,MinecraftClient.getInstance().world, -1);
+            matrixStack.pop();
+        }
+
         matrixStack.pop();
     }
     public static void renderEMP(foundry.veil.api.client.render.MatrixStack matrixStack, Camera camera, EMPZoneWorldComponent.EMPData emp, float tickDelta) {

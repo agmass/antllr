@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "accessor.MinecraftClientAccessor",
+    "emp.CameraMixin",
     "glitches.GlitchHeartsMixin",
     "glitches.GlitchModelMixin",
     "glitches.GlitchyLightmapMixin",

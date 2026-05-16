@@ -4,7 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
-//import org.agmas.antllr.items.EMPItem;
+import org.agmas.antllr.items.EMPItem;
 import org.agmas.antllr.items.GatewayItem;
 import org.agmas.antllr.items.GlitchGrenadeItem;
 
@@ -15,10 +15,10 @@ public class AntllrItems {
             new GlitchGrenadeItem(new Item.Settings().maxCount(4)),
             "glitch_grenade"
     );
-    //public static final Item EMP_ITEM = register(
-    //        new EMPItem(new Item.Settings().maxCount(4)),
-    //        "emp"
-    //);
+    public static final Item EMP_ITEM = register(
+            new EMPItem(new Item.Settings().maxCount(4)),
+            "emp"
+    );
     public static final Item GATEWAY = register(
             new GatewayItem(new Item.Settings().maxCount(2)),
             "gateway"

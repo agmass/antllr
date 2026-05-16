@@ -4,13 +4,16 @@ import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.light.data.PointLightData;
 import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
 
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.agmas.antllr.Antllr;
+import org.agmas.holo.state.HoloPlayerComponent;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
@@ -42,7 +45,15 @@ public class EMPZoneWorldComponent implements AutoSyncedComponent, ServerTicking
         for (EMPData emp : emps) {
             for (PlayerEntity player : world.getPlayers()) {
                 if (player.getPos().isWithinRangeOf(emp.pos, 40, 40)) {
-                    GlitchComponent.KEY.get(player).empTicks = 20;
+                    GlitchComponent.KEY.get(player).empTicks = 20*10;
+                } else
+                if (HoloPlayerComponent.KEY.get(player).inHoloMode) {
+                    if (GlitchComponent.KEY.get(player).empTicks > 0) {
+                        player.damage(new DamageSource(
+                                player.getWorld().getRegistryManager()
+                                        .get(RegistryKeys.DAMAGE_TYPE)
+                                        .entryOf(Antllr.EMP_DAMAGE)),5f);
+                    }
                 }
             }
         }
