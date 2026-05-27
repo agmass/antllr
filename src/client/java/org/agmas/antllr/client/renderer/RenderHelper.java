@@ -110,7 +110,7 @@ public class RenderHelper {
         matrixStack.translate(-camera.getPos().x,-camera.getPos().y,-camera.getPos().z);
         matrixStack.translate(emp.pos.x,emp.pos.y,emp.pos.z);
         float tickTime = MinecraftClient.getInstance().player.age+tickDelta;
-        for (int i = 0; i < 40; i++) {
+        for (int i = 0; i < 100; i++) {
             float rtTickTime = tickTime + new Random(i).nextFloat()*400;
             Random longRandom = new Random(i+(int)(rtTickTime/100));
 
@@ -118,7 +118,10 @@ public class RenderHelper {
             float yDiff = (longRandom.nextFloat()*-10)+((rtTickTime%100)*0.4f);
             float zDiff = (longRandom.nextFloat()-0.5f)*150f;
             matrixStack.push();
-            matrixStack.translate(MathHelper.lerp((rtTickTime%100)/100, xDiff, 0f),-20+yDiff,MathHelper.lerp((rtTickTime%100)/100, zDiff, 0f));
+            float angle = (longRandom.nextFloat()*360) + rtTickTime;
+            float xFromAngle = (float) (2f * Math.cos(angle));
+            float yFromAngle = (float) (2f * Math.sin(angle));
+            matrixStack.translate(MathHelper.lerp((rtTickTime%100)/100, xDiff, xFromAngle),-20+yDiff,MathHelper.lerp((rtTickTime%100)/100, zDiff, yFromAngle));
             float scale = longRandom.nextFloat()*3f;
             matrixStack.scale(scale,scale,scale);
 
@@ -130,10 +133,29 @@ public class RenderHelper {
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
 
 
-            MinecraftClient.getInstance().getItemRenderer().renderItem(items.get(longRandom.nextInt(items.size()-1)), ModelTransformationMode.NONE,LightmapTextureManager.MAX_LIGHT_COORDINATE,-1,matrixStack, consumerProvider,MinecraftClient.getInstance().world, -1);
+            MinecraftClient.getInstance().getItemRenderer().renderItem(items.get(longRandom.nextInt(items.size()-1)), ModelTransformationMode.NONE,LightmapTextureManager.MAX_LIGHT_COORDINATE,OverlayTexture.DEFAULT_UV,matrixStack, consumerProvider,MinecraftClient.getInstance().world, -1);
             matrixStack.pop();
         }
 
+        matrixStack.pop();
+
+        matrixStack.push();
+        float rdBlocks = MinecraftClient.getInstance().options.getClampedViewDistance()*15;
+        matrixStack.translate(-rdBlocks/2,-rdBlocks/2,-rdBlocks/2);
+        matrixStack.scale(rdBlocks,rdBlocks,rdBlocks);
+        VertexConsumer consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_0.png")));
+        buildFace(consumer,matrixStack,Direction.NORTH,true,Color.WHITE,1);
+
+        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_1.png")));
+        buildFace(consumer,matrixStack,Direction.EAST,true,Color.WHITE,1);
+        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_2.png")));
+        buildFace(consumer,matrixStack,Direction.SOUTH,true,Color.WHITE,1);
+        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_3.png")));
+        buildFace(consumer,matrixStack,Direction.WEST,true,Color.WHITE,1);
+        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_4.png")));
+        buildFace(consumer,matrixStack,Direction.UP,true,Color.WHITE,1);
+        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_5.png")));
+        buildFace(consumer,matrixStack,Direction.DOWN,true,Color.WHITE,1);
         matrixStack.pop();
     }
     public static void renderEMP(foundry.veil.api.client.render.MatrixStack matrixStack, Camera camera, EMPZoneWorldComponent.EMPData emp, float tickDelta) {

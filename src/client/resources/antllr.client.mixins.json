@@ -21,6 +21,7 @@
     "requireAnnotations": true
   },
   "mixins": [
-    "glitches.ClientDisableEnchantsEMPMixin"
+    "glitches.ClientDisableEnchantsEMPMixin",
+    "glitches.NoCloudRenderMixin"
   ]
 }
