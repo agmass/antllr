@@ -3,6 +3,9 @@ package org.agmas.antllr.client.renderer;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import foundry.veil.api.client.render.VeilRenderSystem;
+import net.fabricmc.loader.impl.util.log.Log;
+import net.fabricmc.loader.impl.util.log.LogCategory;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -13,9 +16,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.noise.PerlinNoiseSampler;
+import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.World;
 import org.agmas.antllr.Antllr;
 import org.agmas.antllr.components.EMPZoneWorldComponent;
@@ -104,12 +110,13 @@ public class RenderHelper {
             Items.TORCH.getDefaultStack()
     );
 
+    public static PerlinNoiseSampler perlinNoiseSampler = new PerlinNoiseSampler(net.minecraft.util.math.random.Random.create(1));
     public static void renderEMPMinecraft(MatrixStack matrixStack, Camera camera, EMPZoneWorldComponent.EMPData emp, VertexConsumerProvider consumerProvider, float tickDelta) {
 
         matrixStack.push();
         matrixStack.translate(-camera.getPos().x,-camera.getPos().y,-camera.getPos().z);
         matrixStack.translate(emp.pos.x,emp.pos.y,emp.pos.z);
-        float tickTime = MinecraftClient.getInstance().player.age+tickDelta;
+        float tickTime = MinecraftClient.getInstance().world.getTime()+tickDelta;
         for (int i = 0; i < 100; i++) {
             float rtTickTime = tickTime + new Random(i).nextFloat()*400;
             Random longRandom = new Random(i+(int)(rtTickTime/100));
@@ -119,8 +126,8 @@ public class RenderHelper {
             float zDiff = (longRandom.nextFloat()-0.5f)*150f;
             matrixStack.push();
             float angle = (longRandom.nextFloat()*360) + rtTickTime;
-            float xFromAngle = (float) (2f * Math.cos(angle));
-            float yFromAngle = (float) (2f * Math.sin(angle));
+            float xFromAngle = (float) (1f * Math.cos(angle));
+            float yFromAngle = (float) (1f * Math.sin(angle));
             matrixStack.translate(MathHelper.lerp((rtTickTime%100)/100, xDiff, xFromAngle),-20+yDiff,MathHelper.lerp((rtTickTime%100)/100, zDiff, yFromAngle));
             float scale = longRandom.nextFloat()*3f;
             matrixStack.scale(scale,scale,scale);
@@ -137,26 +144,58 @@ public class RenderHelper {
             matrixStack.pop();
         }
 
+
+        for (int i = 0; i < 16; i++) {
+            matrixStack.push();
+            tickTime = emp.age+tickDelta;
+            float rtTickTime = tickTime + new Random(i).nextFloat()*400;
+            Random longRandom = new Random(i+(int)(rtTickTime/100));
+
+            float angle = ((i*15)*360) + (tickTime*0.01f);
+            float xFromAngle = (float) (45f * Math.cos(angle));
+            float yFromAngle = (float) (45f * Math.sin(angle));
+            float height = (float) Math.sin(rtTickTime/100)*10;
+            matrixStack.translate(xFromAngle,height,yFromAngle);
+
+            int widthInBlocks = longRandom.nextInt(5)+4;
+            int lengthInBlocks = longRandom.nextInt(5)+4;
+            for (int w = 0; w < widthInBlocks; w++) {
+                for (int l = 0; l < lengthInBlocks; l++) {
+                    int heightInBlocks = Math.abs((int) (perlinNoiseSampler.sample(w+longRandom.nextInt(99999),1,l+longRandom.nextInt(99999))*10));
+                    heightInBlocks += 3;
+
+                    for (int j = 0; j < heightInBlocks; j++) {
+                        if ((w > 0 && w < widthInBlocks-1) && (l > 0 && l < lengthInBlocks-1) && (j > 0 && j < heightInBlocks-1)) {
+                            continue;
+                        }
+                        matrixStack.push();
+                        matrixStack.translate(w,-j,l);
+                        matrixStack.translate(-(widthInBlocks/2f),0,-(lengthInBlocks/2f));
+
+                        if (j == 0) {
+                            MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.GRASS_BLOCK.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
+
+                            if (longRandom.nextFloat() > 0.8) {
+                                matrixStack.translate(0,1,0);
+                                MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.SHORT_GRASS.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
+                            }
+                        } else if (j < 3) {
+                            MinecraftClient.getInstance().getBlockRenderManager().renderBlock((j == 2 && longRandom.nextFloat() > 0.5) ? Blocks.STONE.getDefaultState() : Blocks.DIRT.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
+                        } else {
+                            MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.STONE.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
+                        }
+                        matrixStack.pop();
+                    }
+
+                }
+            }
+            matrixStack.pop();
+            longRandom = null;
+
+        }
+
         matrixStack.pop();
 
-        matrixStack.push();
-        float rdBlocks = MinecraftClient.getInstance().options.getClampedViewDistance()*15;
-        matrixStack.translate(-rdBlocks/2,-rdBlocks/2,-rdBlocks/2);
-        matrixStack.scale(rdBlocks,rdBlocks,rdBlocks);
-        VertexConsumer consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_0.png")));
-        buildFace(consumer,matrixStack,Direction.NORTH,true,Color.WHITE,1);
-
-        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_1.png")));
-        buildFace(consumer,matrixStack,Direction.EAST,true,Color.WHITE,1);
-        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_2.png")));
-        buildFace(consumer,matrixStack,Direction.SOUTH,true,Color.WHITE,1);
-        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_3.png")));
-        buildFace(consumer,matrixStack,Direction.WEST,true,Color.WHITE,1);
-        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_4.png")));
-        buildFace(consumer,matrixStack,Direction.UP,true,Color.WHITE,1);
-        consumer = consumerProvider.getBuffer(RenderLayer.getEntitySolid(Identifier.of(Antllr.MOD_ID, "textures/enviornment/panorama_5.png")));
-        buildFace(consumer,matrixStack,Direction.DOWN,true,Color.WHITE,1);
-        matrixStack.pop();
     }
     public static void renderEMP(foundry.veil.api.client.render.MatrixStack matrixStack, Camera camera, EMPZoneWorldComponent.EMPData emp, float tickDelta) {
         World world = MinecraftClient.getInstance().world;

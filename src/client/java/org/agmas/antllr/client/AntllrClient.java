@@ -198,7 +198,7 @@ public class AntllrClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register((t)->{
 
             for (EMPZoneWorldComponent.EMPData emp : EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps) {
-                    RenderHelper.renderEMPMinecraft(t.matrixStack(), t.camera(), emp, t.consumers(), t.tickCounter().getTickDelta(false));
+                RenderHelper.renderEMPMinecraft(t.matrixStack(), t.camera(), emp, t.consumers(), t.tickCounter().getTickDelta(true));
             }
             ShaderUtils.time += MinecraftClient.getInstance().getRenderTickCounter().getLastFrameDuration()/20.0;
             if (ShaderUtils.time > 10000000) ShaderUtils.time = 0; // reset it at some point!

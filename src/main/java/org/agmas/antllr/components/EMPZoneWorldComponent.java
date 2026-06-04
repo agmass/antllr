@@ -39,10 +39,14 @@ public class EMPZoneWorldComponent implements AutoSyncedComponent, ServerTicking
     }
 
     public void clientTick() {
+        for (EMPData emp : emps) {
+            emp.age++;
+        }
     }
 
     public void serverTick() {
         for (EMPData emp : emps) {
+            emp.age++;
             for (PlayerEntity player : world.getPlayers()) {
                 if (player.getPos().isWithinRangeOf(emp.pos, 40, 40)) {
                     GlitchComponent.KEY.get(player).empTicks = 20*10;
@@ -78,13 +82,13 @@ public class EMPZoneWorldComponent implements AutoSyncedComponent, ServerTicking
     }
 
     public static class EMPData {
-        int age = 0;
+        public int age = 0;
         public Vec3d pos = new Vec3d(0,0,0);
         public void writeToNbt(@NotNull NbtCompound tag) {
             tag.putDouble("x", pos.x);
             tag.putDouble("y", pos.y);
             tag.putDouble("z", pos.z);
-            tag.putFloat("age", age);
+            tag.putInt("age", age);
         }
 
         public void readFromNbt(@NotNull NbtCompound tag) {

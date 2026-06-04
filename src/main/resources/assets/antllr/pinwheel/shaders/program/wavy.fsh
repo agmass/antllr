@@ -29,6 +29,7 @@ void main() {
     float y = round(texCoord.y*300.0)/300.0;
     vec4 originalColor = texture(DiffuseSampler0, texCoord);
     float shift = (mod(sin(random(vec2(0,y+TIME))),0)-0.5)*(0.025*abs(sin(TIME)));
+    shift *= 0.5;
     vec2 coord = texCoord+vec2(shift,0);
     vec4 color = texture(DiffuseSampler0, mod(coord+distort,1.0));
 

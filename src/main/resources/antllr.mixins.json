@@ -5,8 +5,10 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CannotUseItemsMixin",
+    "ConsiderIslandsInCollisionMixin",
     "DisableEnchantsEMPMixin",
-    "DisableLoopedEnchantsEMPMixin"
+    "DisableLoopedEnchantsEMPMixin",
+    "DoNotMoveLimbsWhenCollidingWithPlatformMixin"
   ],
   "injectors": {
     "defaultRequire": 1

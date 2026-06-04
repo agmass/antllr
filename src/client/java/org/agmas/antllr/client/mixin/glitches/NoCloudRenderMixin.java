@@ -17,6 +17,12 @@ import org.spongepowered.asm.mixin.Mixin;
 public class NoCloudRenderMixin {
     @WrapMethod(method = "renderClouds")
     void stopItemUse(MatrixStack matrices, Matrix4f matrix4f, Matrix4f matrix4f2, float tickDelta, double cameraX, double cameraY, double cameraZ, Operation<Void> original) {
+        matrices.push();
+        if (EMPZoneWorldComponent.KEY.get(MinecraftClient.getInstance().world).emps.size() > 0) {
+            matrices.scale(0,0,0);
+            matrices.translate(-9999,-999,-999);
+        }
         original.call(matrices,matrix4f,matrix4f2,tickDelta,cameraX,cameraY,cameraZ);
+        matrices.pop();
     }
 }

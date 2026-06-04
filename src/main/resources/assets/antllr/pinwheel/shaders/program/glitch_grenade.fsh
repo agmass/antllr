@@ -4,7 +4,9 @@ uniform sampler2D Sampler0;
 in vec2 texCoord0;
 
 uniform float STime;
+in vec4 vertexColor;
 
+uniform vec4 ColorModulator;
 out vec4 fragColor;
 float random (in vec2 st) {
     return fract(sin(dot(st.xy,
@@ -28,5 +30,7 @@ void main() {
     float noise = random(texCoord0+STime);
     noise *= 0.1;
     fragColor += vec4(noise,noise,noise,0);
+    fragColor *= ColorModulator;
+    fragColor *= vertexColor;
 }
 
