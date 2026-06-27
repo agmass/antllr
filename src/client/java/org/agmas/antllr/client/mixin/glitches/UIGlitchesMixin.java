@@ -6,6 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.render.RenderTickCounter;
 import org.agmas.antllr.client.config.AntllrVars;
+import org.agmas.antllr.client.renderer.WindowEvents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,6 +19,7 @@ public abstract class UIGlitchesMixin {
     public void antllr$uiGlitches(DrawContext context, RenderTickCounter tickCounter, Operation<Void> original) {
         if (!AntllrVars.enabled()) {
             original.call(context,tickCounter);
+            WindowEvents.renderEMPStartupAnimation(context,tickCounter);
             return;
         }
 
@@ -34,5 +36,7 @@ public abstract class UIGlitchesMixin {
 
         original.call(context,tickCounter);
         context.getMatrices().pop();
+
+        WindowEvents.renderEMPStartupAnimation(context,tickCounter);
     }
 }

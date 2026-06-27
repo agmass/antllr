@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": {
+    "item": "minecraft:netherite_helmet"
+  },
+  "addition": {
+    "item": "minecraft:copper_ingot"
+  },
+  "template": {
+    "item": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "antllr:faraday_cage_suit",
+    "count": 1
+  }
+}

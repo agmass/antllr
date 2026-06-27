@@ -5,14 +5,19 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "accessor.MinecraftClientAccessor",
+    "accessor.WorldRendererAccessor",
     "emp.CameraMixin",
     "glitches.GlitchHeartsMixin",
     "glitches.GlitchModelMixin",
     "glitches.GlitchyLightmapMixin",
+    "glitches.NoEscapeMixin",
     "glitches.UIGlitchesMixin",
     "glitches.UseGlitchedWindowsMixin",
     "glitches.WindowTitleMixin",
-    "item.GlitchGrenadeShaderMixinMixin"
+    "item.GlitchGrenadeShaderMixinMixin",
+    "render.DontRenderArmorWhenUsingFaradayCageMixin",
+    "render.FaradayCageRendererMixin",
+    "render.RenderFaradayCageHandsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

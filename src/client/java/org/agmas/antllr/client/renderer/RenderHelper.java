@@ -16,14 +16,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.*;
 import net.minecraft.util.math.noise.PerlinNoiseSampler;
 import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.World;
 import org.agmas.antllr.Antllr;
+import org.agmas.antllr.client.mixin.accessor.WorldRendererAccessor;
 import org.agmas.antllr.components.EMPZoneWorldComponent;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -117,7 +115,15 @@ public class RenderHelper {
         matrixStack.translate(-camera.getPos().x,-camera.getPos().y,-camera.getPos().z);
         matrixStack.translate(emp.pos.x,emp.pos.y,emp.pos.z);
         float tickTime = MinecraftClient.getInstance().world.getTime()+tickDelta;
-        for (int i = 0; i < 100; i++) {
+        int frameDependantAmount = 100;
+        if (MinecraftClient.getInstance().getCurrentFps() < 140) {
+            frameDependantAmount = 50;
+        } else if (MinecraftClient.getInstance().getCurrentFps() < 100) {
+            frameDependantAmount = 30;
+        } else if (MinecraftClient.getInstance().getCurrentFps() < 60) {
+            frameDependantAmount = 10;
+        }
+        for (int i = 0; i < frameDependantAmount; i++) {
             float rtTickTime = tickTime + new Random(i).nextFloat()*400;
             Random longRandom = new Random(i+(int)(rtTickTime/100));
 
@@ -126,21 +132,27 @@ public class RenderHelper {
             float zDiff = (longRandom.nextFloat()-0.5f)*150f;
             matrixStack.push();
             float angle = (longRandom.nextFloat()*360) + rtTickTime;
-            float xFromAngle = (float) (1f * Math.cos(angle));
+            float xFromAngle =  (float) (1f * Math.cos(angle));
             float yFromAngle = (float) (1f * Math.sin(angle));
             matrixStack.translate(MathHelper.lerp((rtTickTime%100)/100, xDiff, xFromAngle),-20+yDiff,MathHelper.lerp((rtTickTime%100)/100, zDiff, yFromAngle));
             float scale = longRandom.nextFloat()*3f;
             matrixStack.scale(scale,scale,scale);
 
-            Random rotationLast = new Random(i+(int)((rtTickTime/5)-1));
-            Random rotationCurrent = new Random(i+(int)((rtTickTime/5)));
 
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
-            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
-            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(rtTickTime%5, rotationLast.nextFloat()*360, rotationCurrent.nextFloat()*360)));
+            Vec3d start = emp.pos;
+            start = start.add(MathHelper.lerp((rtTickTime%100)/100, xDiff, xFromAngle),-20+yDiff,MathHelper.lerp((rtTickTime%100)/100, zDiff, yFromAngle));
+            if (((WorldRendererAccessor)MinecraftClient.getInstance().worldRenderer).antllr$frustum().isVisible(new Box(start, start.add(1,1,1)).expand(2))) {
+                if (MinecraftClient.getInstance().world.getBlockState(new BlockPos((int)start.x,(int)start.y,(int)start.z)).isAir()) {
+                    Random rotationLast = new Random(i + (int) ((rtTickTime / 5) - 1));
+                    Random rotationCurrent = new Random(i + (int) ((rtTickTime / 5)));
+                    matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(rtTickTime % 5, rotationLast.nextFloat() * 360, rotationCurrent.nextFloat() * 360)));
+                    matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerp(rtTickTime % 5, rotationLast.nextFloat() * 360, rotationCurrent.nextFloat() * 360)));
+                    matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(rtTickTime % 5, rotationLast.nextFloat() * 360, rotationCurrent.nextFloat() * 360)));
 
 
-            MinecraftClient.getInstance().getItemRenderer().renderItem(items.get(longRandom.nextInt(items.size()-1)), ModelTransformationMode.NONE,LightmapTextureManager.MAX_LIGHT_COORDINATE,OverlayTexture.DEFAULT_UV,matrixStack, consumerProvider,MinecraftClient.getInstance().world, -1);
+                    MinecraftClient.getInstance().getItemRenderer().renderItem(items.get(longRandom.nextInt(items.size() - 1)), ModelTransformationMode.NONE, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, matrixStack, consumerProvider, MinecraftClient.getInstance().world, -1);
+                }
+            }
             matrixStack.pop();
         }
 
@@ -155,48 +167,66 @@ public class RenderHelper {
             float xFromAngle = (float) (45f * Math.cos(angle));
             float yFromAngle = (float) (45f * Math.sin(angle));
             float height = (float) Math.sin(rtTickTime/100)*10;
-            matrixStack.translate(xFromAngle,height,yFromAngle);
 
-            int widthInBlocks = longRandom.nextInt(5)+4;
-            int lengthInBlocks = longRandom.nextInt(5)+4;
-            for (int w = 0; w < widthInBlocks; w++) {
-                for (int l = 0; l < lengthInBlocks; l++) {
-                    int heightInBlocks = Math.abs((int) (perlinNoiseSampler.sample(w+longRandom.nextInt(99999),1,l+longRandom.nextInt(99999))*10));
-                    heightInBlocks += 3;
+            Vec3d start = emp.pos;
+            Vec3d pos = emp.pos;
+            start = start.add(xFromAngle,height+40,yFromAngle);
+            if (((WorldRendererAccessor)MinecraftClient.getInstance().worldRenderer).antllr$frustum().isVisible(new Box(start, start.add(5,5,5)).expand(5))) {
+                matrixStack.translate(xFromAngle, height + 40, yFromAngle);
+                pos = pos.add(xFromAngle,height+40,yFromAngle);
 
-                    for (int j = 0; j < heightInBlocks; j++) {
-                        if ((w > 0 && w < widthInBlocks-1) && (l > 0 && l < lengthInBlocks-1) && (j > 0 && j < heightInBlocks-1)) {
-                            continue;
-                        }
-                        matrixStack.push();
-                        matrixStack.translate(w,-j,l);
-                        matrixStack.translate(-(widthInBlocks/2f),0,-(lengthInBlocks/2f));
 
-                        if (j == 0) {
-                            MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.GRASS_BLOCK.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
-
-                            if (longRandom.nextFloat() > 0.8) {
-                                matrixStack.translate(0,1,0);
-                                MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.SHORT_GRASS.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
+                int widthInBlocks = longRandom.nextInt(2) + 4;
+                int lengthInBlocks = longRandom.nextInt(2) + 4;
+                for (int w = 0; w < widthInBlocks; w++) {
+                    for (int l = 0; l < lengthInBlocks; l++) {
+                        if (MinecraftClient.getInstance().player.getPos().distanceTo(start) > 45) {
+                            if ((w > 0 && w < widthInBlocks - 1) && (l > 0 && l < lengthInBlocks - 1)) {
+                                continue;
                             }
-                        } else if (j < 3) {
-                            MinecraftClient.getInstance().getBlockRenderManager().renderBlock((j == 2 && longRandom.nextFloat() > 0.5) ? Blocks.STONE.getDefaultState() : Blocks.DIRT.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
-                        } else {
-                            MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.STONE.getDefaultState(), BlockPos.ORIGIN, MinecraftClient.getInstance().world, matrixStack,consumerProvider.getBuffer(RenderLayer.getCutout()),true,MinecraftClient.getInstance().world.random);
+                        }
+                        int heightInBlocks = Math.abs(longRandom.nextInt(2));
+                        heightInBlocks += 3;
+                        matrixStack.push();
+                        matrixStack.translate(-(widthInBlocks / 2f), 0, -(lengthInBlocks / 2f));
+                        Vec3d posStack1 = pos.add(-(widthInBlocks / 2f), 0, -(lengthInBlocks / 2f));
+
+                        for (int j = 0; j < heightInBlocks; j++) {
+                            if ((w > 0 && w < widthInBlocks - 1) && (l > 0 && l < lengthInBlocks - 1) && (j > 0 && j < heightInBlocks - 1)) {
+                                continue;
+                            }
+                            matrixStack.push();
+                            matrixStack.translate(w, -j, l);
+                            Vec3d posStack2 = posStack1.add(w,-j,l);
+                            BlockPos blockPos = new BlockPos((int) posStack2.x, (int) posStack2.y, (int) posStack2.z);
+
+                            if (j == 0) {
+                                MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.GRASS_BLOCK.getDefaultState(), blockPos, MinecraftClient.getInstance().world, matrixStack, consumerProvider.getBuffer(RenderLayer.getCutout()), true, MinecraftClient.getInstance().world.random);
+
+                                if (longRandom.nextFloat() > 0.8) {
+                                    matrixStack.translate(0, 1, 0);
+                                    MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.SHORT_GRASS.getDefaultState(), blockPos, MinecraftClient.getInstance().world, matrixStack, consumerProvider.getBuffer(RenderLayer.getCutout()), true, MinecraftClient.getInstance().world.random);
+                                }
+                            } else if (j < 3) {
+                                MinecraftClient.getInstance().getBlockRenderManager().renderBlock((j == 2 && longRandom.nextFloat() > 0.5) ? Blocks.STONE.getDefaultState() : Blocks.DIRT.getDefaultState(), blockPos, MinecraftClient.getInstance().world, matrixStack, consumerProvider.getBuffer(RenderLayer.getSolid()), true, MinecraftClient.getInstance().world.random);
+                            } else {
+                                MinecraftClient.getInstance().getBlockRenderManager().renderBlock(Blocks.STONE.getDefaultState(), blockPos, MinecraftClient.getInstance().world, matrixStack, consumerProvider.getBuffer(RenderLayer.getSolid()), true, MinecraftClient.getInstance().world.random);
+                            }
+                            matrixStack.pop();
                         }
                         matrixStack.pop();
-                    }
 
+                    }
                 }
             }
             matrixStack.pop();
-            longRandom = null;
 
         }
 
         matrixStack.pop();
 
     }
+    //static BlockPos somewhereReallyReallyFarAway = new BlockPos(999999,999999,99999999);
     public static void renderEMP(foundry.veil.api.client.render.MatrixStack matrixStack, Camera camera, EMPZoneWorldComponent.EMPData emp, float tickDelta) {
         World world = MinecraftClient.getInstance().world;
         matrixStack.toPoseStack().push();

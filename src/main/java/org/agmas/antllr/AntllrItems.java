@@ -1,5 +1,7 @@
 package org.agmas.antllr;
 
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorMaterials;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -23,6 +25,8 @@ public class AntllrItems {
             new GatewayItem(new Item.Settings().maxCount(2)),
             "gateway"
     );
+    public static final Item FARADAY_CAGE_SUIT = register(new ArmorItem(ArmorMaterials.NETHERITE, ArmorItem.Type.HELMET, new Item.Settings().maxDamage(2000)), "faraday_cage_suit");
+
     public static Item register(Item item, String id) {
         // Create the identifier for the item.
         Identifier itemID = Identifier.of(Antllr.MOD_ID, id);

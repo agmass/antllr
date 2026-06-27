@@ -2,10 +2,13 @@ package org.agmas.antllr;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageSources;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.damage.DamageTypes;
@@ -38,18 +41,22 @@ public class Antllr implements ModInitializer {
 
     public static final RegistryKey<DamageType> WINDOW_GLITCH_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "window_glitch"));
     public static final RegistryKey<DamageType> EMP_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "emp"));
+    public static final RegistryKey<DamageType> EXTREME_SHOCK_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(MOD_ID, "extreme_shock"));
 
     public static Color skinColor = new Color(83,34,216);
     public static final Identifier GATEWAY_AMBIENCE_ID = Identifier.of(MOD_ID, "gateway_ambience");
     public static SoundEvent GATEWAY_AMBIENCE_SOUND = SoundEvent.of(GATEWAY_AMBIENCE_ID);
     public static final Identifier GATEWAY_TRAVEL_ID = Identifier.of(MOD_ID, "gateway_travel");
     public static SoundEvent GATEWAY_TRAVEL_SOUND = SoundEvent.of(GATEWAY_TRAVEL_ID);
+    public static final Identifier EMP_OPEN_ID = Identifier.of(MOD_ID, "emp_open");
+    public static SoundEvent EMP_OPEN_SOUND = SoundEvent.of(EMP_OPEN_ID);
 
     @Override
     public void onInitialize() {
         PayloadTypeRegistry.playC2S().register(SwitchAntllrStateC2SPacket.ID, SwitchAntllrStateC2SPacket.CODEC);
         AntllrItems.init();
         AntllrEntities.init();
+        AntllrBlocks.init();
 
 
         ServerPlayNetworking.registerGlobalReceiver(Antllr.SWITCH_PACKET, (payload, context) -> {
@@ -57,7 +64,14 @@ public class Antllr implements ModInitializer {
             antllrPlayerComponent.setEnabled(payload.enabled());
         });
 
-
+        ServerPlayerEvents.LEAVE.register((player -> {
+            if (GlitchComponent.KEY.get(player).empTicks > 0) {
+                player.damage(new DamageSource(
+                        player.getWorld().getRegistryManager()
+                                .get(RegistryKeys.DAMAGE_TYPE)
+                                .entryOf(Antllr.EXTREME_SHOCK_DAMAGE)),999999f);
+            }
+        }));
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register(((livingEntity, damageSource, v, v1, b) -> {
             if (damageSource.isOf(WINDOW_GLITCH_DAMAGE) && livingEntity instanceof PlayerEntity p) {
@@ -73,7 +87,6 @@ public class Antllr implements ModInitializer {
 
     public static boolean isCollidingWithEMPPlatforms(Entity entity) {
 
-
         for (EMPZoneWorldComponent.EMPData emp : EMPZoneWorldComponent.KEY.get(entity.getWorld()).emps) {
             float tickTime = emp.age;
             for (int i = 0; i < 16; i++) {
@@ -87,7 +100,7 @@ public class Antllr implements ModInitializer {
                 float height = (float) Math.sin(rtTickTime/100)*10;
                 float xFromAngle = (float) (45f * Math.cos(angle));
                 float yFromAngle = (float) (45f * Math.sin(angle));
-                platformStart = platformStart.add(xFromAngle,height,yFromAngle);
+                platformStart = platformStart.add(xFromAngle,height+40,yFromAngle);
 
                 int widthInBlocks = longRandom.nextInt(5)+4;
                 int lengthInBlocks = longRandom.nextInt(5)+4;
@@ -103,7 +116,6 @@ public class Antllr implements ModInitializer {
         return false;
     }
     public static Vec3d collideWithEMPPlatforms(Vec3d og, Entity entity) {
-
 
         for (EMPZoneWorldComponent.EMPData emp : EMPZoneWorldComponent.KEY.get(entity.getWorld()).emps) {
             float tickTime = emp.age;
@@ -124,7 +136,7 @@ public class Antllr implements ModInitializer {
                 float movementX = (float) (45f * Math.cos(angle2));
                 float movementY = (float) (45f * Math.sin(angle2));
 
-                platformStart = platformStart.add(xFromAngle,height,yFromAngle);
+                platformStart = platformStart.add(xFromAngle,height+40,yFromAngle);
 
                 int widthInBlocks = longRandom.nextInt(5)+4;
                 int lengthInBlocks = longRandom.nextInt(5)+4;

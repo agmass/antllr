@@ -11,5 +11,12 @@
   "text.autoconfig.antllr.option.distortionMultiplierAffectsPostProcessing.@Tooltip": "If the Multiplier affects the low-health posterization. Not reccomended.",
 
   "item.antllr.gateway": "Gateway",
-  "item.antllr.glitch_grenade": "Glitch Grenade"
+  "item.antllr.glitch_grenade": "Glitch Grenade",
+  "item.antllr.faraday_cage_suit": "Faraday Cage Suit",
+
+  "death.attack.emp": "%s's electronics failed.",
+  "death.attack.extreme_shock": "%s's body was burnt with extreme electrical current.",
+  "death.attack.emp.player": "%s's electronics failed whilst fighting %s",
+  "death.attack.extreme_shock.player": "%s's body was burnt with extreme electrical current whilst fighting %s",
+  "death.attack.glitch": "%s's data was corrupted."
 }

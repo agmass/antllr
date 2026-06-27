@@ -74,6 +74,7 @@ public class GlitchComponent implements AutoSyncedComponent, ServerTickingCompon
 
     public enum GlitchType {
         GLITCH_GRENADE(80),
+        EMP_OPEN(25*20),
         GATEWAY_TRANSPORT(35),
         TEST_GLITCH(300);
         public final int glitchTime;

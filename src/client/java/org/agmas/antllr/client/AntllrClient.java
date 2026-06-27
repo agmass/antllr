@@ -28,15 +28,19 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.loader.impl.util.log.Log;
 import net.fabricmc.loader.impl.util.log.LogCategory;
 import net.irisshaders.iris.api.v0.IrisApi;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.render.*;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.item.ItemGroups;
@@ -169,6 +173,9 @@ public class AntllrClient implements ClientModInitializer {
                         windowEvents.startGlitchGrenadeEvent();
                     }
                     if (glitchComponent.glitchType == GlitchComponent.GlitchType.GATEWAY_TRANSPORT.ordinal()) {
+                        windowEvents.startGlitchGrenadeEvent();
+                    }
+                    if (glitchComponent.glitchType == GlitchComponent.GlitchType.EMP_OPEN.ordinal()) {
                         windowEvents.startGlitchGrenadeEvent();
                     }
                     //if (glitchComponent.glitchType == GlitchComponent.GlitchType.TEST_GLITCH.ordinal()) {

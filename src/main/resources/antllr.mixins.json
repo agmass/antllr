@@ -4,11 +4,14 @@
   "package": "org.agmas.antllr.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CannotRequestOutOfHoloMixin",
     "CannotUseItemsMixin",
     "ConsiderIslandsInCollisionMixin",
     "DisableEnchantsEMPMixin",
     "DisableLoopedEnchantsEMPMixin",
-    "DoNotMoveLimbsWhenCollidingWithPlatformMixin"
+    "DoNotMoveLimbsWhenCollidingWithPlatformMixin",
+    "EMPTriggerMixin",
+    "KillOnceExitedHoloMixin"
   ],
   "injectors": {
     "defaultRequire": 1

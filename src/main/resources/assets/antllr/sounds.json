@@ -8,5 +8,10 @@
     "sounds": [
       "antllr:gateway_ambience"
     ]
+  },
+  "emp_open": {
+    "sounds": [
+      "antllr:emp_open"
+    ]
   }
 }
